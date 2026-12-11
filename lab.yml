@@ -1,0 +1,20 @@
+# Secure code review: PHP -- date the file, then predict its bugs. Static
+# review of fixture files only; nothing executes the reviewed code.
+#
+# Recipe (VM or container, reproducible in under 30 minutes):
+#   docker compose up -d review
+#   docker compose exec review python /lab/triage.py
+#
+# The include-chain finding the README traces to code execution is what this
+# triage arms a defender to remove.
+
+services:
+  review:
+    image: python:3.12-alpine
+    container_name: php-review
+    working_dir: /lab
+    volumes:
+      - ../v5-poc/secure-code-review-php-poc.py:/lab/triage.py:ro
+      - ./secure-code-review-php-fixture:/lab/fixture:ro
+    command: >
+      sh -c "python /lab/triage.py /lab/fixture"
