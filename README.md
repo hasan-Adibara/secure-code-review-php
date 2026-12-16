@@ -24,7 +24,7 @@ Modern PHP teams parameterized their queries, and the surviving injections live 
 
 WordPress plugin review is its own discipline here: `$wpdb->prepare` misuse, unescaped `$_GET` and `$_POST` flowing into queries, and plugin code that trusts the shortcode layer as if it were not user-reachable. The gap: automated scanners report "parameterized queries: pass" and the gap-class injections sail through, because the check tests for the API, not the data flow. The reviewer's job is exactly the data flow the checklist cannot see.
 
-## The operator's decision path
+## The judgment calls
 
 Fork one: start in the oldest generation or the newest. The tempting option is the newest code, because it is what ships tomorrow and reads comfortably. Wrong turn for yield -- the newest code had the framework's protections most recently reviewed, while the oldest layer survived precisely because nobody looks at it. My generation-map pass decides the order: oldest reachable layer first, newest last. The client sometimes pushes back ("that legacy dir is being deleted anyway") and my answer is the same: it is being deleted after it is exploited, or it is being deleted now.
 
@@ -80,11 +80,11 @@ The archaeology habit has an origin story: on one review the client's modern Lar
 
 In PHP, the oldest layer of the codebase is the live attack surface, and the wrapper layer is its force multiplier. Find the oldest code, date it, and walk its sinks with the modern ceiling in mind -- that walk finds more than any scanner pass I have ever run.
 
-## The dialectic: the strongest defense is modern PHP plus a hardened runtime -- and it holds until the old layer loads
+## The counterargument: the strongest defense is modern PHP plus a hardened runtime -- and it holds until the old layer loads
 
 Modern PHP with modern defaults -- parameterized queries, no remote includes, open_basedir on, disable_functions populated -- closes most of the classes here at the language level. The failure comes when the old layer loads: the legacy include, the eval in a five-year-old plugin, the file manager passing user input to a stream wrapper. The estate's security is the security of its oldest running code, not its average version -- which is why the review dates the codebase first and reads the oldest stratum hardest. Can the old layer be quarantined instead of rewritten? Sometimes: separate runtime, separate hostname, no shared writable paths, and the modern tier's blast radius stops growing. Quarantine nobody re-verifies decays back into shared infrastructure within a couple of release cycles. The honest position: version floor + runtime hardening + a load inventory actually kept current. What breaks first is the inventory -- the old layer gets loaded by an import nobody tracked, and the hardened runtime applies to a hostname that no longer matters. The detection artifact (wrapper in the request line) is one of the few signals that survives that decay, watching the protocol surface, not the deployment chart.
 
-## End-to-end trace: one include parameter from probe to code execution
+## A full walk-through: one include parameter from probe to code execution
 
 Follow the attack and each defensive layer it meets. (1) Fingerprint -- the attacker identifies PHP and its version from headers and error strings; the estate's floor version tells them which wrappers and filter chains are available. (2) Probe -- a wrapper canary (`php://filter/convert.base64-encode/resource=index`) is injected into the include parameter; a base64 blob in the response confirms user-controlled stream resolution, and the wrapper telemetry rule fires if deployed. (3) Escalate -- with LFI confirmed, the attacker walks the ladder: filter-chain RCE if the version's prefix tolerance allows it, log poisoning if writable logs are includable, session-file inclusion if the session path is known; each rung is a different defensive story. (7) Aftermath -- the fix is not the include; it is removing user input from the resolution path and adding the wrapper rule permanently. The trace shows why version floors matter: every rung of the ladder exists at a specific version boundary, and dating the codebase predicts which rungs exist.
 
