@@ -134,13 +134,13 @@ v5-lab/secure-code-review-php-lab.yml runs the triage in a stock python containe
 
 **Hasan Adibara** -- Pentest Team Lead (MTN Irancell), Red Team Operations, Web & Network Penetration Testing. PTES / OWASP / MITRE ATT&CK.
 
-## The senior layer
+## Where mid-level stops
 
 ### Where it breaks at scale
 The classic PHP sink catalog is largely public; the senior surface is *the type-juggling and include-chain classes that survive in modern estates* — loose comparison in authorization logic (`==` against user input), variable includes in legacy routers, `unserialize` reaching a magic-method gadget, and the file-upload checks that validate extension while the config executes by path. At scale you are reviewing the application's *framework archaeology*: which decade's idiom each module still speaks.
 
-### The advanced variant
+### The harder version
 Two disciplines past the catalog: *type-juggling as an authorization bypass discipline* (hash collisions, `0e` magic hashes, JSON-vs-PHP type coercion at the comparison boundary — demonstrated against the actual authorization check, not in theory), and *the include/config-path review* (where the application builds paths from user state, and what the include path resolution actually does with it — LFI-to-RCE via filter chains when the sink permits). The advanced report reads as developer-credible: each finding names the exact line, the exact coercion, and the exact fix that does not break the framework.
 
-### The hand-off
+### Related notes
 The methodology frame is `secure-code-review-methodology`; the upload-path depth is `file-upload-attack-surface`; the deserialization gadgets pair with `deserialization-attack-notes`; WordPress-specific surface is `wordpress-security-audit`.
